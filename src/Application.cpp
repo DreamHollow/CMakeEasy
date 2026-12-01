@@ -11,7 +11,7 @@ Application::Application()
     this->init_components();
 }
 
-/// @brief Releases vectors, allows smart pointers to remove themselves.
+/// @brief Best to assume vectors will not automatically shrink and clear.
 Application::~Application()
 {
     packages.clear();
@@ -250,6 +250,7 @@ void Application::early_setup()
     std::cout << "Type '!exit' if you want to stop CMakeEasy.\n";
     std::cout << "\n";
     std::cout << "Your project name: ";
+    
     input_string(&project_name);
     std::cout << "\n";
 
@@ -1255,7 +1256,8 @@ void Application::generate_final()
     }
 }
 
-/// @brief Function checks if string input is valid. If it can't be, it halts operation.
+/// @brief Function checks if string input is valid.
+/// It demands direct addresses for safety reasons.
 /// @return str
 std::string Application::input_string(std::string* str)
 {
@@ -1677,6 +1679,8 @@ void Application::set_linux_flags()
             db_msg("\n");
             #endif
 
+            // TODO
+
             /*
             if(current == "install")
             {
@@ -1691,6 +1695,8 @@ void Application::set_linux_flags()
             std::cout << "Example: message(STATUS This is a status message.)\n";
             std::cout << current << "(";
             input_longstring(&str_context);
+
+            // TODO
 
             /*
             if(current == "install")
@@ -1761,6 +1767,10 @@ void Application::set_linux_flags()
 /// @return 
 bool Application::allow_runtime(std::string& string)
 {
+    // This is a bit of an odd way to do this,
+    // but it literally checks if a user is asking to stop
+    // instead of a forced error or waiting until EOF
+
     if(string == "!exit")
     {
         short temp = 0;
@@ -1839,7 +1849,6 @@ void Application::stop_and_remove(bool start_process)
         ext_file->mark_to_delete();
 
         #if DEBUGGING
-        //db_msg("Forcing runtime to stop...");
         std::cout << db_msg("\n");
         #endif
     }
